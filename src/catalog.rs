@@ -69,6 +69,13 @@ impl FontCatalog {
         Self::from_database(db)
     }
 
+    pub fn find_family(&self, name: &str) -> Option<&FamilyInfo> {
+        self.families
+            .binary_search_by(|f| f.name.as_str().cmp(name))
+            .ok()
+            .map(|i| &self.families[i])
+    }
+
     // builds a catalogue from any fontdb::Database, then grouped them by
     // their first families name collections
     // their styles adn returns the catalogue with families sorted by names
@@ -133,14 +140,10 @@ impl FontCatalog {
     // loads a specific style of a family by its style name
     // none means regular and an unknown style gives none
     pub fn load_style(&self, family: &str, style: Option<&str>) -> Option<FontBytes> {
-        let family_info = self.families.iter().find(|item| item.name == family)?;
-        let face = match style {
-            None | Some("Regular") => family_info.default_face()?,
-            Some(style) => family_info
-                .face
-                .iter()
-                .find(|face| face.style_name == style)?,
-        };
+        let info = self.find_family(family)?;
+        let face = style
+            .and_then(|s| info.face.iter().find(|f| f.style_name == s))
+            .or_else(|| info.default_face())?;
         self.load_face(face.id)
     }
 
