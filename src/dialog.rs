@@ -69,7 +69,12 @@ impl FontDialog {
         egui::FontId::new(choice.size_pt.map_or(fallback.size, f32::from), family)
     }
 
-    fn catalog(&mut self, ctx: &egui::Context) -> Option<Arc<FontCatalog>> {
+    /// Returns the system font catalog once its background scan has finished.
+    ///
+    /// The first call starts the scan and returns `None` until it completes.
+    /// The dialog and the application share this catalog, so calling this does
+    /// not start an additional scan.
+    pub fn catalog(&mut self, ctx: &egui::Context) -> Option<Arc<FontCatalog>> {
         match &self.scan {
             Scan::Idle => {
                 let (tx, rx) = mpsc::channel();
@@ -93,6 +98,15 @@ impl FontDialog {
             _ => None,
         }
     }
+
+    /// Call this after your app replaces egui's fonts with `ctx.set_fonts`.
+    ///
+    /// This clears the dialog's record of installed preview fonts so they can
+    /// be installed again into egui's new font definitions.
+    pub fn fonts_were_replaced(&mut self) {
+        self.installer.reset();
+    }
+
     pub fn show(&mut self, ctx: &egui::Context) -> Option<FontChoice> {
         if !self.open {
             return None;

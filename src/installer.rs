@@ -11,6 +11,11 @@ impl FontInstaller {
         Self::default()
     }
 
+    /// Clears the tracked fonts so they can be installed into new font definitions.
+    pub fn reset(&mut self) {
+        self.added.clear();
+    }
+
     pub fn family(
         &mut self,
         ctx: &egui::Context,
@@ -50,6 +55,16 @@ mod tests {
         let catalog = FontCatalog::from_database(fontdb::Database::new());
         let mut installer = FontInstaller::new();
         assert!(installer.family(&ctx, &catalog, "nope").is_none());
+        assert!(installer.added.is_empty());
+    }
+
+    #[test]
+    fn reset_forgets_installed_families() {
+        let mut installer = FontInstaller::new();
+        installer.added.insert("Example".into(), 1);
+
+        installer.reset();
+
         assert!(installer.added.is_empty());
     }
 }
