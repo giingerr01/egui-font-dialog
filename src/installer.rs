@@ -7,6 +7,7 @@ pub struct FontInstaller {
 }
 
 impl FontInstaller {
+    //makes a new empty installer
     pub fn new() -> Self {
         Self::default()
     }
@@ -21,30 +22,40 @@ impl FontInstaller {
         ctx: &egui::Context,
         catalog: &FontCatalog,
         name: &str,
+        style: Option<&str>,
     ) -> Option<egui::FontFamily> {
-        match self.added.get(name) {
-            Some(&pass) => {
-                (ctx.cumulative_pass_nr() > pass).then(|| egui::FontFamily::Name(name.into()))
-            }
+        let key = key(name, style);
+        match self.added.get(&key) {
+            // once this font before if ready give it to next frame has started
+            Some(&frame) => (ctx.cumulative_pass_nr() > frame)
+                .then(|| egui::FontFamily::Name(key.as_str().into())),
+            // first timeload the font file and give it to egui
             None => {
-                let font = catalog.load(name)?;
+                let font = catalog.load_style(name, style)?;
                 let mut data = egui::FontData::from_owned(font.bytes);
                 data.index = font.index;
                 ctx.add_font(egui::epaint::text::FontInsert::new(
-                    name,
+                    &key,
                     data,
                     vec![egui::epaint::text::InsertFontFamily {
-                        family: egui::FontFamily::Name(name.into()),
+                        family: egui::FontFamily::Name(key.as_str().into()),
                         priority: egui::epaint::text::FontPriority::Highest,
                     }],
                 ));
-                self.added.insert(name.to_owned(), ctx.cumulative_pass_nr());
+                self.added.insert(key, ctx.cumulative_pass_nr());
                 ctx.request_repaint();
                 None
             }
         }
     }
 }
+
+//make the unuixqe label for one font + style like arial
+//no styles means regular, so "None" and "Some("Regular") give teh same label
+fn key(name: &str, style: Option<&str>) -> String {
+    format!("{name} | {}", style.unwrap_or("Regular"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -54,7 +65,7 @@ mod tests {
         let ctx = egui::Context::default();
         let catalog = FontCatalog::from_database(fontdb::Database::new());
         let mut installer = FontInstaller::new();
-        assert!(installer.family(&ctx, &catalog, "nope").is_none());
+        assert!(installer.family(&ctx, &catalog, "nope", None).is_none());
         assert!(installer.added.is_empty());
     }
 
