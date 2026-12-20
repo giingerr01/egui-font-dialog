@@ -15,11 +15,11 @@ const DEFAULT_LABEL: &str = "Default";
 const MONOSPACE_LABEL: &str = "Monospace (built-in)";
 
 // Window sizes.
-pub(crate) const DEFAULT_W: f32 = 560.0;
-pub(crate) const DEFAULT_H: f32 = 460.0;
-pub(crate) const MIN_W: f32 = 420.0;
-pub(crate) const MIN_H: f32 = 340.0;
-pub(crate) const WINDOW_MARGIN: i8 = 14; // space between the window edge and the content
+pub(crate) const DEFAULT_W: f32 = 520.0;
+pub(crate) const DEFAULT_H: f32 = 340.0;
+pub(crate) const MIN_W: f32 = 260.0;
+pub(crate) const MIN_H: f32 = 170.0;
+pub(crate) const WINDOW_MARGIN: i8 = 5; // space between the window edge and the content
 
 // Space taken by things that are not the lists. The lists get the rest.
 pub(crate) const HEADER_H: f32 = 64.0; // "Font:" label + text box above each list
@@ -28,7 +28,7 @@ pub(crate) const MIN_LIST_H: f32 = 80.0;
 pub(crate) const SAMPLE_H: f32 = 64.0;
 
 // Border drawn around lists and the sample box.
-pub(crate) const PAD: i8 = 4; // space between the border and what is inside
+pub(crate) const PAD: i8 = 2; // space between the border and what is inside
 pub(crate) const EXTRA: f32 = 2.0 * (PAD as f32 + 1.0); // padding on both sides + 1px line each side
 
 enum Scan {
@@ -229,13 +229,13 @@ impl FontDialog {
                         });
                 });
 
-                ui.add_space(4.0);
+                // ui.add_space(4.0);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button("OK").clicked() {
-                        result = Some(self.draft.clone());
-                    }
                     if ui.button("Cancel").clicked() {
                         close = true;
+                    }
+                    if ui.button("OK").clicked() {
+                        result = Some(self.draft.clone());
                     }
                 });
             });
