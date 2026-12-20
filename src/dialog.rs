@@ -63,7 +63,10 @@ impl FontDialog {
             FontSelection::Default => fallback.family.clone(),
             FontSelection::Monospace => egui::FontFamily::Monospace,
             FontSelection::System(name) => catalog
-                .and_then(|catalog| self.installer.family(ctx, catalog, name))
+                .and_then(|catalog| {
+                    self.installer
+                        .family(ctx, catalog, name, choice.style.as_deref())
+                })
                 .unwrap_or_else(|| fallback.family.clone()),
         };
         egui::FontId::new(choice.size_pt.map_or(fallback.size, f32::from), family)
