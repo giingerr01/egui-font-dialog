@@ -1,6 +1,6 @@
 [package]
 name = "egui-font-dialog"
-version = "0.1.2"
+version = "0.1.5"
 edition = "2024"
 description = "A cross-platform font picker dialog for egui"
 license = "MIT OR Apache-2.0"
