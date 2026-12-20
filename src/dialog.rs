@@ -32,6 +32,16 @@ impl FontDialog {
         Self::default()
     }
 
+    pub fn font_id(
+        &mut self,
+        ctx: &egui::Context,
+        choice: &FontChoice,
+        fallback: egui::FontId,
+    ) -> egui::FontId {
+        let catalog = self.catalog(ctx);
+        self.resolved_font_id(ctx, choice, catalog.as_deref(), fallback)
+    }
+
     pub fn open(&mut self, current: FontChoice) {
         self.draft = current;
         self.search.clear();
@@ -42,7 +52,7 @@ impl FontDialog {
         self.open
     }
 
-    fn font_id(
+    fn resolved_font_id(
         &mut self,
         ctx: &egui::Context,
         choice: &FontChoice,
@@ -141,7 +151,7 @@ impl FontDialog {
 
                 ui.add_space(4.0);
                 let draft = self.draft.clone();
-                let font = self.font_id(
+                let font = self.resolved_font_id(
                     ctx,
                     &draft,
                     catalog.as_deref(),
