@@ -119,7 +119,7 @@ impl FontDialog {
         egui::Window::new("Choose font")
             .open(&mut window_open)
             .collapsible(false)
-            .default_size([420.0, 460.0])
+            .default_size([540.0, 100.0])
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.label("Search");
@@ -218,6 +218,7 @@ mod tests {
         FamilyInfo {
             name: name.into(),
             monospaced: false,
+            face: Vec::new(),
         }
     }
 
