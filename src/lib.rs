@@ -3,7 +3,7 @@ mod choice;
 mod dialog;
 mod installer;
 
-pub use catalog::{FamilyInfo, FontBytes, FontCatalog};
+pub use catalog::{FaceId, FaceInfo, FamilyInfo, FontBytes, FontCatalog, Slant};
 pub use choice::{FontChoice, FontSelection};
 pub use dialog::FontDialog;
 pub use installer::FontInstaller;
