@@ -1,0 +1,17 @@
+[package]
+name = "egui-font-dialog"
+version = "0.1.0"
+edition = "2024"
+description = "A cross-platform font picker dialog for egui"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/giingerr01/egui-font-dialog"
+readme = "README.md"
+keywords = ["egui", "font", "dialog", "gui", "picker"]
+categories = ["gui"]
+
+[dependencies]
+egui = { version = "0.36.2", default-features = false }
+fontdb = "0.24.0"
+
+[dev-dependencies]
+eframe = "0.36.0"
