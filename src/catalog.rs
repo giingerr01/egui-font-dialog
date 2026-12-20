@@ -130,6 +130,20 @@ impl FontCatalog {
         self.load_face(FaceId(id))
     }
 
+    // loads a specific style of a family by its style name
+    // none means regular and an unknown style gives none
+    pub fn load_style(&self, family: &str, style: Option<&str>) -> Option<FontBytes> {
+        let family_info = self.families.iter().find(|item| item.name == family)?;
+        let face = match style {
+            None | Some("Regular") => family_info.default_face()?,
+            Some(style) => family_info
+                .face
+                .iter()
+                .find(|face| face.style_name == style)?,
+        };
+        self.load_face(face.id)
+    }
+
     //loads oen specific face (theis is waht the style list will be useing to list)
     //returns its bytes and collection index "none" if  the face is gone
     pub fn load_face(&self, id: FaceId) -> Option<FontBytes> {
