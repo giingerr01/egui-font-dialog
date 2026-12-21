@@ -812,6 +812,14 @@ dependencies = [
  "web-sys",
 ]
 
+[[package]]
+name = "egui-font-dialog"
+version = "0.1.7"
+dependencies = [
+ "eframe",
+ "egui",
+ "fontdb",
+]
 
 [[package]]
 name = "egui-wgpu"
