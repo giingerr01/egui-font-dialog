@@ -4,9 +4,14 @@ use super::PAD;
 /// Put a list (or the sample text) inside it to give it a border.
 pub(crate) fn border_frame(ui: &egui::Ui) -> egui::Frame {
     egui::Frame::new()
-        .stroke(ui.visuals().widgets.noninteractive.bg_stroke)
+        .stroke(border_stroke(ui))
         .inner_margin(egui::Margin::same(PAD))
         .corner_radius(egui::CornerRadius::same(2))
+}
+
+pub(crate) fn border_stroke(ui: &egui::Ui) -> egui::Stroke {
+    let text = ui.visuals().widgets.noninteractive.fg_stroke.color;
+    egui::Stroke::new(1.0, text.gamma_multiply(0.4))
 }
 
 /// A one-line text box that always shows its outline
@@ -17,9 +22,10 @@ pub(crate) fn bordered_edit(
     text: &mut dyn egui::TextBuffer,
     width: f32,
 ) -> egui::Response {
+    let stroke = border_stroke(ui);
     ui.scope(|ui| {
-        let stroke = ui.visuals().widgets.noninteractive.bg_stroke;
         ui.visuals_mut().widgets.inactive.bg_stroke = stroke;
+        ui.visuals_mut().widgets.hovered.bg_stroke = stroke;
         ui.add(
             egui::TextEdit::singleline(text)
                 .desired_width(width)
