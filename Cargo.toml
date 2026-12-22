@@ -12,6 +12,11 @@ categories = ["gui"]
 [dependencies]
 egui = { version = "0.36.2", default-features = false }
 fontdb = "0.24.0"
+serde = { version = "1", features = ["derive"], optional = true }
+
+[features]
+serde = ["dep:serde", "egui/serde"]
 
 [dev-dependencies]
 eframe = "0.36.0"
+toml = "0.9"
