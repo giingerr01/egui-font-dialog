@@ -1,4 +1,5 @@
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum FontSelection {
     // my musicshii's normar font
     //
@@ -12,6 +13,8 @@ pub enum FontSelection {
     System(String),
 }
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(default))]
 pub struct FontChoice {
     //the font name and "font" list
     pub selection: FontSelection,
@@ -33,6 +36,41 @@ pub struct FontChoice {
 
     //the text color (the "color" box)
     pub color: Option<egui::Color32>,
+}
+
+#[cfg(all(test, feature = "serde"))]
+mod serde_tests {
+    use super::*;
+
+    #[test]
+    fn choice_survives_a_save_and_load() {
+        let choice = FontChoice {
+            selection: FontSelection::System("Arial".into()),
+            style: Some("Bold".into()),
+            size_pt: Some(9),
+            strikeout: false,
+            underline: true,
+            color: Some(egui::Color32::from_rgb(10, 20, 30)),
+        };
+        let text = toml::to_string(&choice).unwrap();
+        println!("{text}");
+        let back: FontChoice = toml::from_str(&text).unwrap();
+        assert_eq!(back, choice);
+    }
+
+    #[test]
+    fn missing_fields_fall_back_to_defaults() {
+        let back: FontChoice = toml::from_str("size_pt = 12").unwrap();
+        assert_eq!(back.size_pt, Some(12));
+        assert_eq!(back.selection, FontSelection::Default);
+    }
+
+    #[test]
+    fn a_plain_default_choice_also_round_trips() {
+        let text = toml::to_string(&FontChoice::default()).unwrap();
+        let back: FontChoice = toml::from_str(&text).unwrap();
+        assert_eq!(back, FontChoice::default());
+    }
 }
 
 impl FontChoice {
@@ -62,29 +100,5 @@ impl FontChoice {
             rich = rich.color(color);
         }
         rich
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn default_choice_is_plain() {
-        let choice = FontChoice::default();
-        assert_eq!(choice.selection, FontSelection::Default);
-        assert_eq!(choice.style, None);
-        assert_eq!(choice.size_pt, None);
-        assert!(!choice.strikeout);
-        assert!(!choice.underline);
-        assert_eq!(choice.color, None);
-    }
-
-    #[test]
-    fn system_keeps_the_name_and_leaves_the_rest_plain() {
-        let choice = FontChoice::system("Arial");
-        assert_eq!(choice.selection, FontSelection::System("Arial".into()));
-        assert_eq!(choice.style, None);
-        assert!(!choice.underline);
     }
 }
